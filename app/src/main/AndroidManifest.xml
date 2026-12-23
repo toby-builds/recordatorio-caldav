@@ -556,6 +556,11 @@
       </intent-filter>
     </receiver>
 
+    <!-- Recordatorio Maiz: posponer desde la notificacion sin abrir la app -->
+    <receiver
+      android:name=".notifications.SnoozeActionReceiver"
+      android:exported="false" />
+
     <receiver android:name=".receivers.CompleteTaskReceiver"/>
 
     <receiver

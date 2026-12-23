@@ -540,25 +540,20 @@ class NotificationManager @Inject constructor(
                 completeLabel,
                 completePendingIntent)
                 .build()
-        val snoozeIntent = SnoozeActivity.newIntent(context, id)
-        val snoozePendingIntent = PendingIntent.getActivity(
-            context,
-            id.toInt(),
-            snoozeIntent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
         val wearableExtender = NotificationCompat.WearableExtender()
         if (!task.readOnly) {
             wearableExtender.addAction(completeAction)
         }
         for ((snoozeOption, snoozeLabel) in snoozeOptions.zip(snoozeLabels)) {
             val timestamp = snoozeOption.timestamp
-            val wearableIntent = SnoozeActivity.newIntent(context, id)
-            wearableIntent.action = "snooze-$id-${snoozeOption.label.key}"
-            wearableIntent.putExtra(SnoozeActivity.EXTRA_SNOOZE_TIME, timestamp)
-            val wearablePendingIntent = PendingIntent.getActivity(
+            val wearableIntent = Intent(context, SnoozeActionReceiver::class.java).apply {
+                action = "snooze-$id-${snoozeOption.label.key}"
+                putExtra(SnoozeActionReceiver.EXTRA_TASK_ID, id)
+                putExtra(SnoozeActionReceiver.EXTRA_TIMESTAMP, timestamp)
+            }
+            val wearablePendingIntent = PendingIntent.getBroadcast(
                 context,
-                id.toInt(),
+                id.toInt() * 100 + timestamp.toInt(),
                 wearableIntent,
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             )
@@ -569,17 +564,30 @@ class NotificationManager @Inject constructor(
                             wearablePendingIntent)
                             .build())
         }
+        // Recordatorio Maiz: las tres opciones de posponer van como acciones directas de la
+        // notificacion (15 min, 30 min, una hora) y posponen sin abrir la app.
+        snoozeOptions.forEachIndexed { index, option ->
+            val snoozeIntent = Intent(context, SnoozeActionReceiver::class.java).apply {
+                action = "snooze-$id-$index"
+                putExtra(SnoozeActionReceiver.EXTRA_TASK_ID, id)
+                putExtra(SnoozeActionReceiver.EXTRA_TIMESTAMP, option.timestamp)
+            }
+            val pending = PendingIntent.getBroadcast(
+                context,
+                id.toInt() * 10 + index,
+                snoozeIntent,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
+            builder.addAction(
+                R.drawable.ic_snooze_white_24dp,
+                snoozeLabels.getOrNull(index) ?: "",
+                pending
+            )
+        }
         if (!task.readOnly) {
             builder.addAction(completeAction)
         }
-        return TaskNotification.Ready(
-                builder
-                        .addAction(
-                                R.drawable.ic_snooze_white_24dp,
-                                snoozeActionLabel,
-                                snoozePendingIntent)
-                        .extend(wearableExtender)
-        )
+        return TaskNotification.Ready(builder.extend(wearableExtender))
     }
 
     @SuppressLint("MissingPermission")

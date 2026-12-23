@@ -4,12 +4,16 @@ import org.tasks.themes.TasksIcons
 import org.tasks.compose.components.SymbolIcon
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,6 +41,8 @@ import org.tasks.themes.isDarkTheme
 import org.tasks.data.INDENT_STEP_DP
 import org.tasks.compose.markdownHighlights
 import org.tasks.compose.priorityColor
+import org.tasks.compose.CATEGORIAS
+import org.tasks.compose.categoriaDe
 import org.tasks.compose.rememberToday
 import org.tasks.compose.chips.Chip
 import org.tasks.compose.chips.ChipDataProvider
@@ -115,18 +121,37 @@ fun TaskRow(
             ),
         verticalAlignment = Alignment.Top,
     ) {
+        val categoria = remember(task.tagsString, task.caldav) {
+            task.tagsString
+                ?.split(",")
+                ?.mapNotNull { chipDataProvider.getTag(it) }
+                ?.firstNotNullOfOrNull { categoriaDe(it.title) }
+        }
+        val colorCategoria = if (task.isCompleted) {
+            MaterialTheme.colorScheme.outline
+        } else {
+            categoria?.let { Color(it.color) } ?: checkColor
+        }
         IconButton(
             onClick = onToggleComplete,
             enabled = !doomed,
             modifier = Modifier.size(48.dp).testTag(COMPLETE_BUTTON_TAG),
         ) {
-            SymbolIcon(
-                name = if (task.isCompleted) TasksIcons.CHECK_CIRCLE else TasksIcons.RADIO_BUTTON_UNCHECKED,
-                filled = task.isCompleted,
-                contentDescription = null,
-                tint = checkColor,
-                modifier = Modifier.size(24.dp),
-            )
+            if (task.isCompleted) {
+                SymbolIcon(
+                    name = TasksIcons.CHECK_CIRCLE,
+                    filled = true,
+                    contentDescription = null,
+                    tint = colorCategoria,
+                    modifier = Modifier.size(24.dp),
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(22.dp)
+                        .background(colorCategoria, RoundedCornerShape(6.dp))
+                )
+            }
         }
         Column(modifier = Modifier.weight(1f).padding(top = 12.dp, bottom = 12.dp)) {
             val today = rememberToday()
@@ -142,29 +167,43 @@ fun TaskRow(
                 }
             }
             val isOverdue = !task.isCompleted && dueDateOverdue(task.dueDate)
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
                 val titleColor = when {
                     doomed -> MaterialTheme.colorScheme.onErrorContainer
                     task.isCompleted || task.task.isHidden ->
                         MaterialTheme.colorScheme.outline
                     else -> MaterialTheme.colorScheme.onSurface
                 }
-                Markdown(
-                    state = remember(task.title) { parseMarkdown(task.title ?: "") },
-                    colors = markdownColor(text = titleColor),
-                    typography = markdownTypography(
-                        paragraph = MaterialTheme.typography.bodyLarge.copy(
-                            textDecoration = if (task.isCompleted || doomed) {
-                                TextDecoration.LineThrough
-                            } else {
-                                null
-                            },
+                val nube = (categoria?.let { Color(it.color) } ?: checkColor)
+                    .copy(alpha = if (isDark) 0.40f else 0.28f)
+                Box(
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .background(nube, RoundedCornerShape(10.dp))
+                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                ) {
+                    Markdown(
+                        state = remember(task.title) { parseMarkdown(task.title ?: "") },
+                        colors = markdownColor(text = titleColor),
+                        typography = markdownTypography(
+                            paragraph = MaterialTheme.typography.titleMedium.copy(
+                                textDecoration = if (task.isCompleted || doomed) {
+                                    TextDecoration.LineThrough
+                                } else {
+                                    null
+                                },
+                            ),
                         ),
-                    ),
-                    animations = markdownAnimations(animateTextSize = { this }),
-                    extendedSpans = highlights,
-                    modifier = Modifier.weight(1f),
-                )
+                        animations = markdownAnimations(animateTextSize = { this }),
+                        extendedSpans = highlights,
+                    )
+                }
+                if (dueDateText == null) {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
                 if (dueDateText != null) {
                     Text(
                         text = dueDateText!!,

@@ -48,6 +48,8 @@ import com.todoroo.astrid.activity.MainActivity
 import com.todoroo.astrid.files.FilesControlSet
 import com.todoroo.astrid.repeats.RepeatControlSet
 import com.todoroo.astrid.tags.TagsControlSet
+import org.tasks.compose.categoriaDe
+import org.tasks.data.entity.TagData
 import com.todoroo.astrid.timers.TimerControlSet
 import com.todoroo.astrid.ui.ReminderControlSet
 import com.todoroo.astrid.ui.StartDateControlSet
@@ -250,6 +252,19 @@ fun TaskEditScreen(
                                 scope.launch {
                                     save()
                                 }
+                            },
+                        )
+                        ColorRow(
+                            seleccionada = viewState.tags.firstNotNullOfOrNull { categoriaDe(it.name) },
+                            onSelect = { categoria ->
+                                val otras = viewState.tags.filterNot { categoriaDe(it.name) != null }
+                                editViewModel.setTags(
+                                    (otras + TagData(
+                                        name = categoria.nombre,
+                                        color = categoria.color.toInt(),
+                                        icon = "label",
+                                    )).toSet()
+                                )
                             },
                         )
                     }

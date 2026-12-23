@@ -18,6 +18,8 @@ import tasks.kmp.generated.resources.date_shortcut_tomorrow_afternoon
 import tasks.kmp.generated.resources.date_shortcut_tomorrow_evening
 import tasks.kmp.generated.resources.date_shortcut_tomorrow_morning
 import tasks.kmp.generated.resources.date_shortcut_tomorrow_night
+import tasks.kmp.generated.resources.swipe_to_snooze_time_15_minutes
+import tasks.kmp.generated.resources.swipe_to_snooze_time_30_minutes
 
 data class SnoozeOption(
     val label: StringResource,

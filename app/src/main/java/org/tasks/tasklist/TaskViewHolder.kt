@@ -180,10 +180,9 @@ class TaskViewHolder internal constructor(
             sortByStartDate = sortMode == SORT_START,
             sortByList = sortMode == SORT_LIST
         )
-        if (preferences.getBoolean(R.string.p_show_description, true)) {
-            markdown.setMarkdown(description, task.notes)
-            description.visibility = if (task.task.hasNotes()) View.VISIBLE else View.GONE
-        }
+        // Recordatorio Maiz: en la lista solo titulo, hora y etiquetas.
+        // La nota se lee al abrir la tarea, no en la fila.
+        description.visibility = View.GONE
         if (markdown.enabled || preferences.getBoolean(R.string.p_linkify_task_list, false)) {
             if (!markdown.enabled) {
                 Linkify.safeLinkify(nameView)

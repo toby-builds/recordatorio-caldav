@@ -54,7 +54,10 @@ jobs:
           with zipfile.ZipFile(io.BytesIO(base64.b64decode(os.environ['BUNDLE'], validate=True))) as z:
               password = z.read('password.txt').decode().strip()
               (root / 'password.txt').write_text(password)
-              (root / 'recordatorio.jks').write_bytes(z.read('recordatorio.jks'))
+              keystores = [n for n in z.namelist() if n.endswith('.jks')]
+              if not keystores:
+                  raise SystemExit('el bundle no trae .jks')
+              (root / 'recordatorio.jks').write_bytes(z.read(keystores[0]))
           PYCODE
           unset BUNDLE
           PASS=$(cat "$WORK_DIR/password.txt")

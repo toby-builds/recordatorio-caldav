@@ -62,8 +62,11 @@ jobs:
           unset BUNDLE
           PASS=$(cat "$WORK_DIR/password.txt")
           echo "::add-mask::$PASS"
+          ALIAS=$(keytool -list -keystore "$WORK_DIR/recordatorio.jks" -storepass "$PASS" | awk -F, '/PrivateKeyEntry/{print $1; exit}' | tr -d ' ')
+          test -n "$ALIAS"
+          echo "alias del keystore: $ALIAS"
           export ORG_GRADLE_PROJECT_tasksStoreFile="$WORK_DIR/recordatorio.jks"
-          export ORG_GRADLE_PROJECT_tasksKeyAlias="recordatorio"
+          export ORG_GRADLE_PROJECT_tasksKeyAlias="$ALIAS"
           export ORG_GRADLE_PROJECT_tasksStorePassword="$PASS"
           export ORG_GRADLE_PROJECT_tasksKeyPassword="$PASS"
           ok=''

@@ -1,0 +1,101 @@
+name: Compilar Recordatorio (APK de prueba)
+
+# Compila la copia propia de Tasks.org, la firma con el keystore permanente de
+# Recordatorio y deja el APK en un release. Sin emulador: Toby abre el APK.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  compilar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Descargar la fuente
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Preparar Java 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Instalar el SDK de Android que usa Tasks.org
+        run: |
+          set -euo pipefail
+          SDKM=$(command -v sdkmanager || printf '%s/cmdline-tools/latest/bin/sdkmanager' "$ANDROID_HOME")
+          test -x "$SDKM"
+          yes | "$SDKM" --licenses >/dev/null 2>&1 || true
+          "$SDKM" 'platform-tools' 'platforms;android-37.2' 'build-tools;36.0.0' \
+            || "$SDKM" 'platform-tools' 'platforms;android-37' 'build-tools;36.0.0' \
+            || true
+
+      - name: Compilar y firmar
+        env:
+          BUNDLE: ${{ secrets.RECORDATORIO_SIGNING_BUNDLE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$BUNDLE"
+          WORK_DIR=$(mktemp -d)
+          export WORK_DIR
+          python3 - <<'PYCODE'
+          import base64, io, os, zipfile
+          from pathlib import Path
+          root = Path(os.environ['WORK_DIR'])
+          with zipfile.ZipFile(io.BytesIO(base64.b64decode(os.environ['BUNDLE'], validate=True))) as z:
+              password = z.read('password.txt').decode().strip()
+              (root / 'password.txt').write_text(password)
+              (root / 'recordatorio.jks').write_bytes(z.read('recordatorio.jks'))
+          PYCODE
+          unset BUNDLE
+          PASS=$(cat "$WORK_DIR/password.txt")
+          echo "::add-mask::$PASS"
+          export ORG_GRADLE_PROJECT_tasksStoreFile="$WORK_DIR/recordatorio.jks"
+          export ORG_GRADLE_PROJECT_tasksKeyAlias="recordatorio"
+          export ORG_GRADLE_PROJECT_tasksStorePassword="$PASS"
+          export ORG_GRADLE_PROJECT_tasksKeyPassword="$PASS"
+          ok=''
+          for intento in 1 2 3; do
+            if ./gradlew --no-daemon :app:assembleGenericRelease; then ok=1; break; fi
+            echo "Intento $intento fallo; se reintenta en 20 s"
+            sleep 20
+          done
+          test "$ok" = 1
+          VERSION=$(grep '^VERSION_NAME=' version.properties | cut -d= -f2)
+          CODE=$(grep '^VERSION_CODE=' version.properties | cut -d= -f2)
+          mapfile -t apks < <(find app/build/outputs/apk/generic/release -type f -name '*.apk')
+          test "${#apks[@]}" -eq 1
+          mkdir -p entrega
+          APK="entrega/Recordatorio-${VERSION}-${CODE}.apk"
+          cp "${apks[0]}" "$APK"
+          cd entrega
+          sha256sum "$(basename "$APK")" | tee SHA256SUMS.txt
+          stat -c '%s bytes' "$(basename "$APK")"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$(basename "$APK")" | head -5 || true
+
+      - name: Dejar el APK en un release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          APK=$(find entrega -name '*.apk' | head -1)
+          NAME=$(basename "$APK")
+          TAG="prueba-${GITHUB_RUN_NUMBER}"
+          API="https://api.github.com/repos/${GITHUB_REPOSITORY}"
+          curl -sS -X POST -H "Authorization: Bearer ${GH_TOKEN}" -H 'Accept: application/vnd.github+json' \
+            "${API}/releases" -d "{\"tag_name\":\"${TAG}\",\"name\":\"Recordatorio ${TAG}\",\"body\":\"APK de prueba firmado, compilado en GitHub Actions.\"}" > release.json
+          UP=$(python3 -c "import json;print(json.load(open('release.json'))['upload_url'].split('{')[0])")
+          curl -sS -X POST -H "Authorization: Bearer ${GH_TOKEN}" -H 'Content-Type: application/vnd.android.package-archive' \
+            --data-binary "@${APK}" "${UP}?name=${NAME}" > /dev/null
+          curl -sS -X POST -H "Authorization: Bearer ${GH_TOKEN}" -H 'Content-Type: text/plain' \
+            --data-binary @entrega/SHA256SUMS.txt "${UP}?name=SHA256SUMS.txt" > /dev/null
+          python3 -c "import json;print('release:', json.load(open('release.json'))['html_url'])"

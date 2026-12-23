@@ -169,7 +169,7 @@ class VigilanteTareas : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         return NotificationCompat.Builder(this, CANAL)
-            .setSmallIcon(R.drawable.ic_check_white_24dp)
+            .setSmallIcon(R.drawable.ic_campana)
             .setContentTitle("Tareas")
             .setContentText(texto)
             .setContentIntent(pendiente)

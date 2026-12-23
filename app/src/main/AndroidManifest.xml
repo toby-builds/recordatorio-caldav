@@ -165,7 +165,7 @@
     android:backupAgent="org.tasks.backup.TasksBackupAgent"
     android:backupInForeground="true"
     android:fullBackupOnly="false"
-    android:icon="@mipmap/ic_launcher_blue"
+    android:icon="@mipmap/ic_campana_launcher"
     android:label="@string/app_name"
     android:name=".TasksApplication"
     android:roundIcon="@mipmap/ic_launcher_blue"
@@ -286,7 +286,7 @@
     <!-- Activity launched from ShareLink menu item -->
     <!-- TODO: clearTaskOnLaunch probable cause of #275 -->
     <activity
-      android:icon="@mipmap/ic_launcher_blue"
+      android:icon="@mipmap/ic_campana_launcher"
       android:label="@string/action_create_new_task"
       android:name="com.todoroo.astrid.activity.ShareLinkActivity"
       android:taskAffinity=":share"
@@ -626,7 +626,7 @@
     <activity
       android:enabled="true"
       android:exported="true"
-      android:icon="@mipmap/ic_launcher_blue"
+      android:icon="@mipmap/ic_campana_launcher"
       android:label="@string/tasker_create_task"
       android:name=".locale.ui.activity.TaskerCreateTaskActivity"
       android:theme="@style/Tasks"
@@ -650,7 +650,7 @@
     <activity-alias
       android:enabled="true"
       android:exported="true"
-      android:icon="@mipmap/ic_launcher_blue"
+      android:icon="@mipmap/ic_campana_launcher"
       android:label="@string/tasker_list_notification"
       android:name="com.twofortyfouram.locale.example.setting.toast.ui.activity.PluginActivity"
       android:targetActivity=".locale.ui.activity.TaskerSettingsActivity"
@@ -724,7 +724,7 @@
 
     <activity-alias
       android:enabled="true"
-      android:icon="@mipmap/ic_launcher_blue"
+      android:icon="@mipmap/ic_campana_launcher"
       android:name="com.todoroo.astrid.activity.TaskListActivity"
       android:roundIcon="@mipmap/ic_launcher_blue"
       android:exported="true"

@@ -564,9 +564,12 @@ class NotificationManager @Inject constructor(
                             wearablePendingIntent)
                             .build())
         }
-        // Recordatorio Maiz: las tres opciones de posponer van como acciones directas de la
-        // notificacion (15 min, 30 min, una hora) y posponen sin abrir la app.
-        snoozeOptions.forEachIndexed { index, option ->
+        // Recordatorio Maiz: tres acciones directas en este orden: Listo, 15 minutos y
+        // 30 minutos. Pospone sin abrir la app y las tres caben en la cortinilla.
+        if (!task.readOnly) {
+            builder.addAction(completeAction)
+        }
+        snoozeOptions.take(2).forEachIndexed { index, option ->
             val snoozeIntent = Intent(context, SnoozeActionReceiver::class.java).apply {
                 action = "snooze-$id-$index"
                 putExtra(SnoozeActionReceiver.EXTRA_TASK_ID, id)
@@ -583,9 +586,6 @@ class NotificationManager @Inject constructor(
                 snoozeLabels.getOrNull(index) ?: "",
                 pending
             )
-        }
-        if (!task.readOnly) {
-            builder.addAction(completeAction)
         }
         return TaskNotification.Ready(builder.extend(wearableExtender))
     }

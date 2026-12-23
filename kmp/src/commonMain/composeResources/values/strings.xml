@@ -521,7 +521,11 @@
     <string name="repeats_on">On</string>
     <string name="repeats_after">After</string>
     <string name="repeat_option_does_not_repeat">Does not repeat</string>
+    <string name="repeat_option_every_minute">Every minute</string>
+    <string name="repeat_option_every_hour">Every hour</string>
     <string name="repeat_option_every_day">Every day</string>
+    <string name="repeat_option_weekdays">Weekdays</string>
+    <string name="repeat_option_weekends">Weekends</string>
     <string name="repeat_option_every_week">Every week</string>
     <string name="repeat_option_every_month">Every month</string>
     <string name="repeat_option_every_year">Every year</string>

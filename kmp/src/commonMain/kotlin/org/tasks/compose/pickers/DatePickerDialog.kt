@@ -4,6 +4,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
@@ -43,7 +44,12 @@ fun DatePickerDialog(
     TasksDatePickerDialog(
         onDismissRequest = { dismiss() },
         dismissButton = {
-                TextButton(onClick = dismiss) {
+                TextButton(
+                    onClick = dismiss,
+                    colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+                ) {
                     Text(text = stringResource(Res.string.cancel))
                 }
         },
@@ -53,7 +59,10 @@ fun DatePickerDialog(
                         datePickerState
                             .selectedDateMillis
                             ?.let { selected(it.toLocalDateMillis()) }
-                    }
+                    },
+                    colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ),
                 ) {
                     Text(text = stringResource(Res.string.ok))
                 }

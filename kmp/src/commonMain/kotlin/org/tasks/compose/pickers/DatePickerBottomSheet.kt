@@ -132,13 +132,19 @@ fun DatePickerBottomSheet(
                         }
                         Spacer(modifier = Modifier.weight(1f))
                         TextButton(
-                            onClick = { cancel() }
+                            onClick = { cancel() },
+                            colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                            ),
                         ) {
                             Text(stringResource(Res.string.cancel))
                         }
                         Spacer(modifier = Modifier.width(8.dp))
                         TextButton(
                             onClick = { accept() },
+                            colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                            ),
                             modifier = Modifier.testTag(TestTags.DATE_PICKER_OK),
                         ) {
                             Text(stringResource(Res.string.ok))

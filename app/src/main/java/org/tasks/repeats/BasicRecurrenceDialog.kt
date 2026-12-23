@@ -9,6 +9,9 @@ import androidx.fragment.app.DialogFragment
 import dagger.hilt.android.AndroidEntryPoint
 import org.tasks.compose.pickers.BasicRecurrence
 import org.tasks.compose.pickers.BasicRecurrenceOption
+import org.tasks.repeats.ByDay
+import org.tasks.repeats.Frequency
+import org.tasks.repeats.Weekday
 import org.tasks.compose.pickers.isCustomRecurrence
 import org.tasks.dialogs.DialogBuilder
 import org.tasks.repeats.CustomRecurrenceActivity.Companion.EXTRA_ACCOUNT_TYPE
@@ -73,6 +76,35 @@ class BasicRecurrenceDialog : DialogFragment() {
             BasicRecurrenceOption.KeepCustom -> dismiss()
             BasicRecurrenceOption.DoesNotRepeat -> {
                 setResult(null)
+                dismiss()
+            }
+            BasicRecurrenceOption.EveryMinute -> {
+                setResult(Recur(frequency = Frequency.MINUTELY, interval = 1).toString())
+                dismiss()
+            }
+            BasicRecurrenceOption.EveryHour -> {
+                setResult(Recur(frequency = Frequency.HOURLY, interval = 1).toString())
+                dismiss()
+            }
+            BasicRecurrenceOption.Weekdays -> {
+                setResult(
+                    Recur(
+                        frequency = Frequency.WEEKLY,
+                        interval = 1,
+                        byDay = listOf(Weekday.MO, Weekday.TU, Weekday.WE, Weekday.TH, Weekday.FR)
+                            .map { ByDay(it) },
+                    ).toString()
+                )
+                dismiss()
+            }
+            BasicRecurrenceOption.Weekends -> {
+                setResult(
+                    Recur(
+                        frequency = Frequency.WEEKLY,
+                        interval = 1,
+                        byDay = listOf(Weekday.SA, Weekday.SU).map { ByDay(it) },
+                    ).toString()
+                )
                 dismiss()
             }
             is BasicRecurrenceOption.Frequency -> {

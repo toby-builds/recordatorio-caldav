@@ -18,6 +18,10 @@ import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.repeat_option_custom
 import tasks.kmp.generated.resources.repeat_option_does_not_repeat
 import tasks.kmp.generated.resources.repeat_option_every_day
+import tasks.kmp.generated.resources.repeat_option_every_hour
+import tasks.kmp.generated.resources.repeat_option_every_minute
+import tasks.kmp.generated.resources.repeat_option_weekdays
+import tasks.kmp.generated.resources.repeat_option_weekends
 import tasks.kmp.generated.resources.repeat_option_every_month
 import tasks.kmp.generated.resources.repeat_option_every_week
 import tasks.kmp.generated.resources.repeat_option_every_year
@@ -36,6 +40,14 @@ sealed interface BasicRecurrenceOption {
 
     data object DoesNotRepeat : BasicRecurrenceOption
 
+    data object EveryMinute : BasicRecurrenceOption
+
+    data object EveryHour : BasicRecurrenceOption
+
+    data object Weekdays : BasicRecurrenceOption
+
+    data object Weekends : BasicRecurrenceOption
+
     data class Frequency(val frequency: org.tasks.repeats.Frequency) : BasicRecurrenceOption
 
     data object Custom : BasicRecurrenceOption
@@ -53,7 +65,11 @@ fun BasicRecurrence(
             add(customLabel to BasicRecurrenceOption.KeepCustom)
         }
         add(stringResource(Res.string.repeat_option_does_not_repeat) to BasicRecurrenceOption.DoesNotRepeat)
+        add(stringResource(Res.string.repeat_option_every_minute) to BasicRecurrenceOption.EveryMinute)
+        add(stringResource(Res.string.repeat_option_every_hour) to BasicRecurrenceOption.EveryHour)
         add(stringResource(Res.string.repeat_option_every_day) to BasicRecurrenceOption.Frequency(Frequency.DAILY))
+        add(stringResource(Res.string.repeat_option_weekdays) to BasicRecurrenceOption.Weekdays)
+        add(stringResource(Res.string.repeat_option_weekends) to BasicRecurrenceOption.Weekends)
         add(stringResource(Res.string.repeat_option_every_week) to BasicRecurrenceOption.Frequency(Frequency.WEEKLY))
         add(stringResource(Res.string.repeat_option_every_month) to BasicRecurrenceOption.Frequency(Frequency.MONTHLY))
         add(stringResource(Res.string.repeat_option_every_year) to BasicRecurrenceOption.Frequency(Frequency.YEARLY))

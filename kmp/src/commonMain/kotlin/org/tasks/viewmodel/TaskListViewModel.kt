@@ -186,7 +186,14 @@ open class TaskListViewModel(
             .throttleLatest(333)
             .map { queriedState ->
                 val filter = queriedState.filter
-                val prefs = queryPreferences(filter)
+                // Recordatorio Maiz: las listas de tareas se ordenan y agrupan por fecha de
+                // vencimiento para que salgan los separadores (Hoy, Manana, dias siguientes).
+                // Si la lista tenia orden manual, se ignora: con orden manual no hay separadores.
+                val prefs = if (filter.supportsSorting() && !filter.disableHeaders()) {
+                    PreferenciasPorFecha(queryPreferences(filter))
+                } else {
+                    queryPreferences(filter)
+                }
                 Triple(taskDao.fetchTasks(getQuery(prefs, filter)), prefs, queriedState)
             }
             .onEach { (tasks, prefs, queriedState) ->
@@ -194,12 +201,11 @@ open class TaskListViewModel(
                 // (Hoy, Manana, dias siguientes). Si el modo de agrupacion esta en "ninguno"
                 // y la lista admite orden, se agrupa por fecha de vencimiento igual.
                 val grupoFecha = if (
-                    prefs.groupMode == SortHelper.GROUP_NONE &&
-                    queriedState.filter.supportsSorting()
+                    queriedState.filter.supportsSorting() && !queriedState.filter.disableHeaders()
                 ) SortHelper.SORT_DUE else prefs.groupMode
                 val dataSource = SectionedDataSource(
                     tasks = tasks,
-                    disableHeaders = !queriedState.filter.showsSortGroups(prefs),
+                    disableHeaders = !(queriedState.filter.supportsSorting() && !queriedState.filter.disableHeaders()),
                     groupMode = grupoFecha,
                     subtaskMode = prefs.subtaskMode,
                     collapsed = queriedState.collapsed,
@@ -240,4 +246,16 @@ open class TaskListViewModel(
     companion object {
         private val log = Logger.withTag("TaskListViewModel")
     }
+}
+
+/**
+ * Envuelve las preferencias de la lista para forzar orden y agrupacion por fecha de
+ * vencimiento. Todo lo demas (mostrar completadas, completadas abajo, etc.) se delega
+ * en las preferencias originales.
+ */
+private class PreferenciasPorFecha(base: QueryPreferences) : QueryPreferences by base {
+    override var sortMode: Int = SortHelper.SORT_DUE
+    override var groupMode: Int = SortHelper.SORT_DUE
+    override var isManualSort: Boolean = false
+    override var isAstridSort: Boolean = false
 }

@@ -36,8 +36,8 @@ fun snoozeOptions(
     val night = now.withMillisOfDay(times.night)
     val cutoff = now + CUTOFF_MINUTES * ONE_MINUTE
     return buildList {
-        add(SnoozeOption(Res.string.date_shortcut_minutes_15, (now + 15 * ONE_MINUTE).startOfMinute()))
-        add(SnoozeOption(Res.string.date_shortcut_minutes_30, (now + 30 * ONE_MINUTE).startOfMinute()))
+        add(SnoozeOption(Res.string.swipe_to_snooze_time_15_minutes, (now + 15 * ONE_MINUTE).startOfMinute()))
+        add(SnoozeOption(Res.string.swipe_to_snooze_time_30_minutes, (now + 30 * ONE_MINUTE).startOfMinute()))
         add(SnoozeOption(Res.string.date_shortcut_hour, (now + ONE_HOUR).startOfMinute()))
         when {
             morning > cutoff -> {

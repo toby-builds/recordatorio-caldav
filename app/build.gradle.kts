@@ -98,6 +98,10 @@ android {
             enableAndroidTestCoverage = project.hasProperty("coverage")
         }
         release {
+            configure<CrashlyticsExtension> {
+                // Nuestra copia no sube mapas a Firebase: el paquete no esta en su proyecto
+                mappingFileUploadEnabled = false
+            }
             val tasks_mapbox_key: String? by project
             val tasks_google_key: String? by project
             val tasks_posthog_key: String? by project

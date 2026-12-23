@@ -53,14 +53,18 @@ class HeaderFormatter @Inject constructor(
                 }
             )
             else -> {
+                // Recordatorio Maiz: en la lista de vencimientos el separador dice solo
+                // "Hoy", "Manana" o el dia ("jue 25 dic"), como en Recordatorios de Apple,
+                // sin el prefijo "Previsto".
+                val fechaSola = groupMode == SortHelper.SORT_DUE
                 val dateString = dateFormatter.relativeDay(
                     value,
                     style,
                     alwaysDisplayFullDate = alwaysDisplayFullDate,
-                    lowercase = !compact,
+                    lowercase = !compact && !fechaSola,
                 )
                 when {
-                    compact -> dateString
+                    compact || fechaSola -> dateString
                     groupMode == SortHelper.SORT_DUE ->
                         getString(Res.string.sort_due_group, dateString)
                     groupMode == SortHelper.SORT_START ->

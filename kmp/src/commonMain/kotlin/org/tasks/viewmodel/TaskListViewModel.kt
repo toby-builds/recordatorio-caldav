@@ -190,10 +190,17 @@ open class TaskListViewModel(
                 Triple(taskDao.fetchTasks(getQuery(prefs, filter)), prefs, queriedState)
             }
             .onEach { (tasks, prefs, queriedState) ->
+                // Recordatorio Maiz: separadores por fecha siempre visibles en la lista
+                // (Hoy, Manana, dias siguientes). Si el modo de agrupacion esta en "ninguno"
+                // y la lista admite orden, se agrupa por fecha de vencimiento igual.
+                val grupoFecha = if (
+                    prefs.groupMode == SortHelper.GROUP_NONE &&
+                    queriedState.filter.supportsSorting()
+                ) SortHelper.SORT_DUE else prefs.groupMode
                 val dataSource = SectionedDataSource(
                     tasks = tasks,
                     disableHeaders = !queriedState.filter.showsSortGroups(prefs),
-                    groupMode = prefs.groupMode,
+                    groupMode = grupoFecha,
                     subtaskMode = prefs.subtaskMode,
                     collapsed = queriedState.collapsed,
                     completedAtBottom = prefs.completedTasksAtBottom,
@@ -202,7 +209,7 @@ open class TaskListViewModel(
                     val dateFormatter = DateFormatter.create(is24HourFormat = false)
                     dataSource.formatHeaders { value ->
                         try {
-                            headerFormatter.headerString(value, prefs.groupMode, dateFormatter)
+                            headerFormatter.headerString(value, grupoFecha, dateFormatter)
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {

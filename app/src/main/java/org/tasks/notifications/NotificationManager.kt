@@ -583,7 +583,7 @@ class NotificationManager @Inject constructor(
             )
             builder.addAction(
                 R.drawable.ic_snooze_white_24dp,
-                snoozeLabels.getOrNull(index) ?: "",
+                ETIQUETAS_CORTAS.getOrNull(index) ?: "",
                 pending
             )
         }
@@ -644,6 +644,8 @@ class NotificationManager @Inject constructor(
         const val EXTRA_NOTIFICATION_ID = "extra_notification_id"
         const val EXTRA_NOTIFICATION_TYPE = "extra_notification_type"
         const val SUMMARY_NOTIFICATION_ID = 0
+        // Recordatorio Maiz: etiquetas cortas para que quepan enteras en la cortinilla
+        private val ETIQUETAS_CORTAS = listOf("15 min", "30 min")
         private const val GROUP_KEY = "tasks"
 
         fun Context.createMiscellaneousNotificationChannel() {

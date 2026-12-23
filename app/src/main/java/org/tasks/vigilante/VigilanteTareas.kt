@@ -24,7 +24,7 @@ import org.tasks.R
 import org.tasks.data.dao.CaldavDao
 import org.tasks.data.entity.CaldavAccount
 import org.tasks.jobs.WorkManager
-import org.tasks.security.Encryption
+import org.tasks.security.KeyStoreEncryption
 import org.tasks.sync.SyncSource
 import timber.log.Timber
 import java.net.HttpURLConnection
@@ -45,7 +45,7 @@ import javax.inject.Inject
 class VigilanteTareas : Service() {
 
     @Inject lateinit var caldavDao: CaldavDao
-    @Inject lateinit var encryption: Encryption
+    @Inject lateinit var encryption: KeyStoreEncryption
     @Inject lateinit var workManager: WorkManager
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)

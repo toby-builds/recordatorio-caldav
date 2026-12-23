@@ -11,6 +11,7 @@ import org.tasks.time.withMillisOfDay
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.date_shortcut_afternoon
 import tasks.kmp.generated.resources.date_shortcut_evening
+import tasks.kmp.generated.resources.date_shortcut_day
 import tasks.kmp.generated.resources.date_shortcut_hour
 import tasks.kmp.generated.resources.date_shortcut_morning
 import tasks.kmp.generated.resources.date_shortcut_night
@@ -41,6 +42,7 @@ fun snoozeOptions(
         add(SnoozeOption(Res.string.swipe_to_snooze_time_15_minutes, (now + 15 * ONE_MINUTE).startOfMinute()))
         add(SnoozeOption(Res.string.swipe_to_snooze_time_30_minutes, (now + 30 * ONE_MINUTE).startOfMinute()))
         add(SnoozeOption(Res.string.date_shortcut_hour, (now + ONE_HOUR).startOfMinute()))
+        add(SnoozeOption(Res.string.date_shortcut_day, (now + 24 * ONE_HOUR).startOfMinute()))
         when {
             morning > cutoff -> {
                 add(SnoozeOption(Res.string.date_shortcut_morning, morning))

@@ -21,3 +21,12 @@ Es solo la ropa exterior; no se aplica hasta que el lo pida (paso 3).
    fecha de hoy). En la nuestra se puede escoger cualquier dia, incluido hoy; la validacion solo avisa si
    de verdad es pasado.
 2. Agregar al desplegable de repeticiones una opcion **Personalizar** para escoger los dias de la semana.
+
+## Color del recordatorio (Toby, 23 dic 2026 15:47)
+
+- Al crear el recordatorio se puede escoger color, con su paleta de siempre: futbol, personal,
+  salud, finanzas, festivos.
+- En modo claro ese color se ve como una nubecita pequena detras del titulo, no como tarjeta ni
+  pintando la fila entera: baja opacidad, esquinas redondeadas, y el texto en su contraste normal
+  (quiere la letra un poco mas oscura que en el ejemplo que mostro).
+- El Calendario no se toca: esto es solo para Recordatorio Maiz.

@@ -1,6 +1,9 @@
 package org.tasks.tasklist
 
 import android.app.Activity
+import android.content.res.Configuration
+import android.graphics.drawable.GradientDrawable
+import android.widget.ImageView
 import android.graphics.Paint
 import android.util.DisplayMetrics
 import android.view.View
@@ -20,6 +23,8 @@ import com.todoroo.astrid.ui.CheckableImageView
 import androidx.core.graphics.ColorUtils
 import com.google.android.material.color.MaterialColors
 import org.tasks.R
+import org.tasks.compose.CATEGORIAS
+import org.tasks.compose.Categoria
 import org.tasks.compose.chips.ChipGroup
 import org.tasks.compose.chips.FilterChip
 import org.tasks.compose.StartDateChip
@@ -77,6 +82,13 @@ class TaskViewHolder internal constructor(
         setOnClickListener { callback.onClick(this@TaskViewHolder) }
         setOnLongClickListener { callback.onLongPress(this@TaskViewHolder) }
     }
+    private val paddingTitulo = intArrayOf(
+        binding.title.paddingLeft,
+        binding.title.paddingTop,
+        binding.title.paddingRight,
+        binding.title.paddingBottom,
+    )
+
     private val nameView: TextView = binding.title
     private val description: TextView = binding.description
     private val completeBox: CheckableImageView = binding.completeBox.apply {
@@ -204,6 +216,62 @@ class TaskViewHolder internal constructor(
         }
     }
 
+    private fun categoriaDeLaTarea(): Categoria? =
+        task.tagsString
+            ?.split(",")
+            ?.mapNotNull { chipProvider.lists.getTag(it) }
+            ?.firstNotNullOfOrNull { tag ->
+                CATEGORIAS.firstOrNull { it.nombre.equals(tag.title, ignoreCase = true) }
+            }
+
+    private fun dp(valor: Float): Int =
+        (valor * context.resources.displayMetrics.density + 0.5f).toInt()
+
+    /** Cuadrito de color puro de la categoria, en vez del circulo de completar. */
+    private fun pintarCuadro(categoria: Categoria?) {
+        if (categoria == null || task.isCompleted) {
+            completeBox.background = null
+            completeBox.setImageDrawable(checkBoxProvider.getCheckBox(task.task))
+            return
+        }
+        val color = categoria.color.toInt() or 0xFF000000.toInt()
+        completeBox.setImageDrawable(
+            GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(6f).toFloat()
+                setColor(color)
+                setSize(dp(22f), dp(22f))
+            }
+        )
+        completeBox.scaleType = ImageView.ScaleType.CENTER
+        completeBox.isChecked = false
+    }
+
+    /** Nube de color detras del titulo: 28% en claro, 40% en oscuro. */
+    private fun pintarNube(categoria: Categoria?) {
+        if (categoria == null) {
+            nameView.background = null
+            nameView.setPadding(paddingTitulo[0], paddingTitulo[1], paddingTitulo[2], paddingTitulo[3])
+            return
+        }
+        val oscuro = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
+        val alfa = if (oscuro) (0.40f * 255).toInt() else (0.28f * 255).toInt()
+        val base = categoria.color.toInt()
+        val color = android.graphics.Color.argb(
+            alfa,
+            android.graphics.Color.red(base),
+            android.graphics.Color.green(base),
+            android.graphics.Color.blue(base),
+        )
+        nameView.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = dp(10f).toFloat()
+            setColor(color)
+        }
+        nameView.setPadding(dp(8f), dp(2f), dp(8f), dp(2f))
+    }
+
     private fun setupTitleAndCheckbox() {
         val onSurface = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, 0)
         val onSurfaceDim = ColorUtils.setAlphaComponent(onSurface, 0x61)
@@ -214,8 +282,10 @@ class TaskViewHolder internal constructor(
             nameView.setTextColor(if (task.task.isHidden) onSurfaceDim else onSurface)
             nameView.paintFlags = nameView.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
         }
+        val categoria = categoriaDeLaTarea()
         completeBox.isChecked = task.isCompleted
-        completeBox.setImageDrawable(checkBoxProvider.getCheckBox(task.task))
+        pintarCuadro(categoria)
+        pintarNube(categoria)
         completeBox.invalidate()
     }
 
@@ -340,7 +410,13 @@ class TaskViewHolder internal constructor(
                                     onClick = onClick,
                                     showText = showText,
                                     showIcon = showIcon,
-                                    colorProvider = { chipProvider.getColor(it) },
+                                    colorProvider = { filtro ->
+                                        val cat = (filtro as? TagFilter)?.let { t ->
+                                            CATEGORIAS.firstOrNull { it.nombre.equals(t.title, ignoreCase = true) }
+                                        }
+                                        cat?.color?.toInt()?.or(0xFF000000.toInt())
+                                            ?: chipProvider.getColor(filtro)
+                                    },
                                 )
                             }
                     }
@@ -386,7 +462,7 @@ class TaskViewHolder internal constructor(
         }
         setTopPadding(rowPaddingPx, nameView, completeBox, dueDate)
         setBottomPadding(rowPaddingPx, completeBox, dueDate)
-        nameView.textSize = fontSize.toFloat()
+        nameView.textSize = (fontSize + 2).toFloat()
         description.textSize = fontSize.toFloat()
         val fontSizeDetails = max(10, fontSize - 2)
         dueDate.textSize = fontSizeDetails.toFloat()

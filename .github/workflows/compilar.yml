@@ -41,6 +41,7 @@ jobs:
       - name: Compilar y firmar
         env:
           BUNDLE: ${{ secrets.RECORDATORIO_SIGNING_BUNDLE }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           umask 077
@@ -71,11 +72,22 @@ jobs:
           export ORG_GRADLE_PROJECT_tasksKeyPassword="$PASS"
           ok=''
           for intento in 1 2 3; do
-            if ./gradlew --no-daemon :app:assembleGenericRelease; then ok=1; break; fi
+            if ./gradlew --no-daemon :app:assembleGenericRelease 2>&1 | tee build.log; then ok=1; break; fi
             echo "Intento $intento fallo; se reintenta en 20 s"
             sleep 20
           done
-          test "$ok" = 1
+          if [ "$ok" != 1 ]; then
+            mkdir -p diag
+            cp build.log diag/build.log
+            cd diag
+            git init -q .
+            git config user.email "actions@users.noreply.github.com"
+            git config user.name "actions"
+            git add build.log
+            git commit -q -m "log de compilacion fallida ${GITHUB_RUN_NUMBER}"
+            git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/diagnostico
+            exit 1
+          fi
           VERSION=$(grep '^VERSION_NAME=' version.properties | cut -d= -f2)
           CODE=$(grep '^VERSION_CODE=' version.properties | cut -d= -f2)
           mapfile -t apks < <(find app/build/outputs/apk/generic/release -type f -name '*.apk')

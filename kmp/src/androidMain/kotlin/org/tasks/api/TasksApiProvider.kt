@@ -6,6 +6,7 @@ import android.content.ContentProviderOperation
 import android.content.ContentProviderResult
 import android.content.ContentUris
 import android.content.ContentValues
+import android.content.Intent
 import android.content.UriMatcher
 import android.content.pm.PackageManager
 import android.database.Cursor
@@ -311,6 +312,9 @@ abstract class TasksApiProvider : ContentProvider() {
                         changed
                             .flatMapTo(mutableSetOf()) { NOTIFY[it].orEmpty() }
                             .forEach { resolver.notifyChange(collectionUri(it), null) }
+                        context?.sendBroadcast(
+                            Intent("com.tobybuilds.widgetmaiz.DATOS").setPackage("com.tobybuilds.widgetmaiz")
+                        )
                     }
             }
         }

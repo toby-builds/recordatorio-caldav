@@ -61,6 +61,7 @@ class SyncWork @AssistedInject constructor(
     private val openTaskDao: OpenTaskDao,
     private val inventory: Inventory,
     private val tasksPreferences: TasksPreferences,
+    private val workManager: WorkManager,
 ) : BaseWorker(context, workerParams, firebase) {
 
     override suspend fun run(): Result {
@@ -88,6 +89,9 @@ class SyncWork @AssistedInject constructor(
         try {
             doSync()
             preferences.lastSync = currentTimeMillis()
+            // Recordatorio Maiz: que el recordatorio que acaba de bajar del servidor arme su alarma
+            // al instante y no cuando WorkManager decida correr el job
+            workManager.triggerNotifications(expedited = true)
         } catch (e: Exception) {
             firebase.reportException(e)
         } finally {

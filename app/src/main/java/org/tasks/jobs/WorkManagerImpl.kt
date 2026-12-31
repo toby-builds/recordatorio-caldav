@@ -168,6 +168,10 @@ class WorkManagerImpl(
             val pendingIntent = notificationPendingIntent
             if (!atLeastS() || alarmManager.canScheduleExactAlarms()) {
                 alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, time, pendingIntent)
+            } else {
+                // Recordatorio Maiz: sin permiso de alarmas exactas no se armaba nada y el aviso
+                // solo aparecia al abrir la app. Asi al menos suena, aunque el sistema lo retrase.
+                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, time, pendingIntent)
             }
         }
     }

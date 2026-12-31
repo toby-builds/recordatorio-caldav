@@ -14,25 +14,26 @@ jobs:
       - name: Aplicar el archivo
         env:
           PAQUETE: |
-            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
+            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
+            hhpqqKGGGmqooR+E/gYjKeYnACgAAA==
         run: |
           set -euo pipefail
           echo "$PAQUETE" | base64 -d > /tmp/fuente.tar.gz
@@ -40,5 +41,5 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git config user.name "actions"
           git add -A
-          git commit -q -m "Aviso al widget de Maiz cuando cambian los datos" || echo "sin cambios"
+          git commit -q -m "Aviso al widget de Maiz: constante en el companion que ya existia" || echo "sin cambios"
           git push

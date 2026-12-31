@@ -33,11 +33,6 @@ class LocalBroadcastManager @Inject constructor(
     private val localBroadcastManager = LocalBroadcastManager.getInstance(context)
     private val refreshChannel = Channel<Unit>(Channel.CONFLATED)
 
-    private companion object {
-        const val AVISO_WIDGET_MAIZ = "com.tobybuilds.widgetmaiz.DATOS"
-        const val PAQUETE_WIDGET_MAIZ = "com.tobybuilds.widgetmaiz"
-    }
-
     init {
         refreshChannel
             .consumeAsFlow()
@@ -119,6 +114,9 @@ class LocalBroadcastManager @Inject constructor(
     }
 
     companion object {
+        // Aviso al widget de Maiz cuando cambian los datos. Lo unico que se anade.
+        private const val AVISO_WIDGET_MAIZ = "com.tobybuilds.widgetmaiz.DATOS"
+        private const val PAQUETE_WIDGET_MAIZ = "com.tobybuilds.widgetmaiz"
         const val REFRESH = "${BuildConfig.APPLICATION_ID}.REFRESH"
         private const val TASK_COMPLETED = "${BuildConfig.APPLICATION_ID}.REPEAT"
         private const val REFRESH_PREFERENCES = "${BuildConfig.APPLICATION_ID}.REFRESH_PREFERENCES"

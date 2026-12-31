@@ -33,6 +33,11 @@ class LocalBroadcastManager @Inject constructor(
     private val localBroadcastManager = LocalBroadcastManager.getInstance(context)
     private val refreshChannel = Channel<Unit>(Channel.CONFLATED)
 
+    private companion object {
+        const val AVISO_WIDGET_MAIZ = "com.tobybuilds.widgetmaiz.DATOS"
+        const val PAQUETE_WIDGET_MAIZ = "com.tobybuilds.widgetmaiz"
+    }
+
     init {
         refreshChannel
             .consumeAsFlow()
@@ -40,6 +45,11 @@ class LocalBroadcastManager @Inject constructor(
             .onEach {
                 localBroadcastManager.sendBroadcast(Intent(REFRESH))
                 appWidgetManager.updateWidgets()
+                // Aviso al widget de Maiz: cualquier cambio de datos (local o de la
+                // sincronizacion) lo redibuja al instante. No cambia nada mas.
+                context.sendBroadcast(
+                    Intent(AVISO_WIDGET_MAIZ).setPackage(PAQUETE_WIDGET_MAIZ)
+                )
             }
             .launchIn(scope)
     }

@@ -1,0 +1,44 @@
+name: Aplicar aviso
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  aplicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Aplicar el archivo
+        env:
+          PAQUETE: |
+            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
+        run: |
+          set -euo pipefail
+          echo "$PAQUETE" | base64 -d > /tmp/fuente.tar.gz
+          tar -xzf /tmp/fuente.tar.gz -C .
+          git config user.email "actions@users.noreply.github.com"
+          git config user.name "actions"
+          git add -A
+          git commit -q -m "Aviso al widget de Maiz cuando cambian los datos" || echo "sin cambios"
+          git push
